@@ -168,7 +168,7 @@ function orderText(c){
   const total=Object.entries(cart).reduce((s,[id,n])=>{const p=products.find(x=>x.id===id);return s+(p?p.price*n:0);},0);
   return [`Hello ${shop.business||''}, I would like to order:`,...lines,`Total: ${money(total)}`,'',c.name?`Name: ${c.name}`:'',c.where?`Delivery / pick-up: ${c.where}`:'',c.note?`Note: ${c.note}`:''].filter((l,i,a)=>l!==''||(a[i-1]&&a[i-1]!=='')).join('\n').trim();
 }
-function payText(){const no=String(shop.mpesaNo||'').trim();if(!no)return '';return shop.mpesaType==='paybill'?`M-Pesa Paybill <b>${esc(no)}</b>${shop.mpesaAcc?`, account <b>${esc(shop.mpesaAcc)}</b>`:', account: your name'}`:`M-Pesa Till (Buy Goods) <b>${esc(no)}</b>`;}
+function payText(){const no=String(shop.mpesaNo||'').trim();if(!no)return '';if(shop.mpesaType==='pochi')return `M-Pesa <b>Pochi la Biashara ${esc(no)}</b> (Lipa na M-PESA → Pochi la Biashara)`;return shop.mpesaType==='paybill'?`M-Pesa Paybill <b>${esc(no)}</b>${shop.mpesaAcc?`, account <b>${esc(shop.mpesaAcc)}</b>`:', account: your name'}`:`M-Pesa Till (Buy Goods) <b>${esc(no)}</b>`;}
 function openCart(){
   const c=store('shop-cust')||{};const wa=waNumber(shop.whatsapp||shop.phone);
   const ids=Object.keys(cart).filter(id=>products.find(p=>p.id===id));
