@@ -1,0 +1,14 @@
+{
+  "name": "CEO AUTO SHOP",
+  "short_name": "CEO Shop",
+  "description": "Car accessories and parts. Order on WhatsApp, pay with M-Pesa.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ECEFF1",
+  "theme_color": "#1D2731",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
