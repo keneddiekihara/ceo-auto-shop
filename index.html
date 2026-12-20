@@ -64,6 +64,16 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 100px}
 .x{width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;background:#fff;font-size:1.2rem;cursor:pointer;flex:none}
 .big{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#F5F7F8;display:block}
 .desc{white-space:pre-wrap;color:var(--ink-2)}
+.carbar{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:4px 4px 4px 12px}
+.carbar label{font-weight:700;font-size:.9rem;white-space:nowrap}
+.carbar input{border:0;min-height:40px;padding:6px 4px;flex:1;min-width:0;background:transparent}
+.carbar button{min-height:38px;padding:0 12px;border:0;border-radius:6px;background:var(--line-2,#EEF1F3);font-weight:600;cursor:pointer}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:6px 0 8px}
+.sec-h h2{font-size:1.35rem;margin:0}
+.feat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,210px);gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px;scrollbar-width:thin}
+.tag.hot{background:var(--ink);left:auto;right:8px}
+.fits{font-size:.88rem;color:var(--ink-2);background:#F5F7F8;border-radius:8px;padding:6px 10px;margin-top:8px}
+.fitok{color:#1F7A3A;font-weight:700}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;cursor:pointer}
 .btn-wa{background:var(--wa)}
@@ -77,7 +87,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 100px}
 .line .sub{font-size:.88rem;color:var(--muted)}
 .total{display:flex;justify-content:space-between;font:700 1.3rem/1.2 'Barlow Condensed',sans-serif;margin:12px 0}
 .f{margin-top:10px}.f label{display:block;font-weight:600;font-size:.9rem;color:var(--ink-2);margin-bottom:4px}
-.f input,.f textarea{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px}
+.f input,.f textarea,.f select{width:100%;min-height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px}
 .pay{background:#FFFBEA;border:1px solid #E5C25A;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.92rem}
 .hint{color:var(--muted);font-size:.88rem}
 .foot{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:.85rem}
@@ -95,7 +105,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 100px}
 </div></header>
 <section class="hero"><div class="hero-in"><p id="tagline">Car accessories and parts</p><a class="wa" id="heroWa" href="#" target="_blank" rel="noopener" hidden>Chat on WhatsApp</a></div></section>
 <main id="app">
-  <div class="tools"><input type="search" id="q" placeholder="Search products" aria-label="Search products"><div class="chips" id="cats" role="group" aria-label="Categories"></div></div>
+  <div class="tools"><input type="search" id="q" placeholder="Search products" aria-label="Search products"><div class="carbar"><label for="myCar">My car</label><input id="myCar" placeholder="e.g. Toyota Fielder" autocomplete="off"><button type="button" data-clear-car hidden>Clear</button></div><div class="chips" id="cats" role="group" aria-label="Categories"></div></div>
   <div id="list"></div>
 </main>
 <p class="foot" id="foot"></p>
@@ -107,7 +117,15 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 100px}
 'use strict';
 const $=(s,r=document)=>r.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let shop={business:'CEO AUTO SHOP',currency:'KSh'},products=[],cat='All',query='',cart={};
+let shop={business:'CEO AUTO SHOP',currency:'KSh'},products=[],cat='All',query='',cart={},myCar='';
+const MAKES=['toyota','nissan','mazda','honda','subaru','mitsubishi','isuzu','suzuki','volkswagen','vw','mercedes','benz','bmw','audi','ford','hyundai','kia','peugeot','lexus','land','rover','range','jeep','volvo','daihatsu','chevrolet','renault','fuso','hino','scania','man','tata','ashok','leyland'];
+function carToks(t){return String(t||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=2&&!/^\d+$/.test(w));}
+function universal(p){const f=String(p.fits||'').trim().toLowerCase();return !f||/\b(all|any|universal)\b/.test(f)&&!/\b(all|any)\s+(toyota|nissan|mazda|honda|subaru|mitsubishi|isuzu|suzuki|vw|volkswagen|mercedes|bmw|audi|ford|hyundai|kia|peugeot|lexus)/.test(f);}
+function fitsCar(p,car=myCar){if(!car.trim()||universal(p))return true;const f=' '+carToks(p.fits).join(' ')+' ';const t=carToks(car);
+  const models=t.filter(w=>!MAKES.includes(w)),makes=t.filter(w=>MAKES.includes(w));
+  if(models.some(w=>f.includes(' '+w+' ')))return true;
+  const segs=String(p.fits).toLowerCase().split(/[,;\/]/).map(x=>carToks(x));
+  return makes.some(m=>segs.some(sg=>sg.length&&sg.every(w=>w===m||w==='all'||w==='models'||w==='any')&&sg.includes(m)))||(!models.length&&makes.some(m=>f.includes(' '+m+' ')));}
 function money(n){return `${shop.currency||'KSh'} ${Math.round(Number(n)||0).toLocaleString('en-KE')}`;}
 function waNumber(p){let d=String(p||'').replace(/[^\d+]/g,'');if(d.startsWith('+'))d=d.slice(1);if(/^0[17]\d{8}$/.test(d))d='254'+d.slice(1);if(/^[17]\d{8}$/.test(d))d='254'+d;return /^\d{9,15}$/.test(d)?d:'';}
 function img(p,w){return p.photo?`https://drive.google.com/thumbnail?id=${encodeURIComponent(p.photo)}&sz=w${w||600}`:'';}
@@ -132,14 +150,18 @@ function cats(){const c=['All',...new Set(products.map(p=>p.cat||'Other'))];if(!
   $('#cats').innerHTML=c.length>2?c.map(x=>`<button type="button" class="chip" data-cat="${esc(x)}" aria-pressed="${x===cat}">${esc(x)}</button>`).join(''):'';}
 function card(p){const pic=img(p,500);
   return `<article class="prod"><button type="button" class="open" data-open="${esc(p.id)}" aria-label="${esc(p.name)}, ${money(p.price)}">
-    <div class="ph">${pic?`<img src="${pic}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="none">No photo</span>'}${!p.inStock?'<span class="tag out">Out of stock</span>':p.was?'<span class="tag">Offer</span>':''}</div>
-    <div class="pinfo"><p class="pname">${esc(p.name)}</p><span class="price">${money(p.price)}</span>${p.was?`<span class="was">${money(p.was)}</span>`:''}</div></button>
+    <div class="ph">${pic?`<img src="${pic}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="none">No photo</span>'}${!p.inStock?'<span class="tag out">Out of stock</span>':p.was?`<span class="tag">Save ${money(p.was-p.price)}</span>`:''}${p.featured&&p.inStock?'<span class="tag hot">Top pick</span>':''}</div>
+    <div class="pinfo"><p class="pname">${esc(p.name)}</p><span class="price">${money(p.price)}</span>${p.was?`<span class="was">${money(p.was)}</span>`:''}${myCar.trim()&&!universal(p)?'<div class="fitok" style="font-size:.82rem">Fits your car</div>':''}</div></button>
     <button type="button" class="add" data-add="${esc(p.id)}"${p.inStock?'':' disabled'}>${p.inStock?(cart[p.id]?`In cart (${cart[p.id]})`:'Add to cart'):'Out of stock'}</button></article>`;}
 function renderList(){
   const q=query.trim().toLowerCase();
-  const l=products.filter(p=>(cat==='All'||p.cat===cat)&&(!q||[p.name,p.desc,p.cat].join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=>(b.inStock-a.inStock)||(b.was?1:0)-(a.was?1:0)||a.name.localeCompare(b.name));
-  $('#list').innerHTML=l.length?`<div class="grid">${l.map(card).join('')}</div>`:`<div class="msg">${products.length?'No products match your search.':'No products yet. Please check back soon.'}</div>`;
+  const l=products.filter(p=>(cat==='All'||p.cat===cat)&&fitsCar(p)&&(!q||[p.name,p.desc,p.cat,p.fits].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.inStock-a.inStock)||(b.featured?1:0)-(a.featured?1:0)||(b.was?1:0)-(a.was?1:0)||a.name.localeCompare(b.name));
+  const top=cat==='All'&&!q?l.filter(p=>p.inStock&&(p.featured||p.was)).slice(0,10):[];
+  const hidden=products.length-products.filter(p=>fitsCar(p)).length;
+  $('#list').innerHTML=(top.length>=2?`<div class="sec-h"><h2>Top picks and offers</h2></div><div class="feat">${top.map(card).join('')}</div><div class="sec-h"><h2>All products</h2></div>`:'')+
+    (l.length?`<div class="grid">${l.map(card).join('')}</div>`:`<div class="msg">${products.length?(myCar.trim()?`Nothing listed for a ${esc(myCar)} yet. Clear the car to see everything, or ask us on WhatsApp: we can order it.`:'No products match your search.'):'No products yet. Please check back soon.'}</div>`)+
+    (myCar.trim()&&hidden>0&&l.length?`<p class="hint" style="text-align:center;margin-top:12px">Showing parts for a ${esc(myCar)} and items that fit all cars. ${hidden} item${hidden===1?'':'s'} for other cars hidden.</p>`:'');
 }
 function cartCount(){return Object.values(cart).reduce((s,n)=>s+n,0);}
 function saveCart(){Object.keys(cart).forEach(k=>{if(!cart[k]||!products.find(p=>p.id===k&&p.inStock))delete cart[k];});store('shop-cart-'+sid,cart);
@@ -154,6 +176,7 @@ function openProduct(id,push=true){
     ${img(p,900)?`<img class="big" src="${img(p,900)}" alt="${esc(p.name)}" referrerpolicy="no-referrer">`:''}
     <p style="margin:10px 0 4px"><span class="price" style="font-size:1.6rem">${money(p.price)}</span>${p.was?`<span class="was">${money(p.was)}</span>`:''}</p>
     <p class="hint" style="margin:0">${p.inStock?'In stock':'Out of stock: ask us when it is back'}${p.cat?' · '+esc(p.cat):''}</p>
+    ${p.fits&&!universal(p)?`<p class="fits"><b>Fits:</b> ${esc(p.fits)}${myCar.trim()?(fitsCar(p)?' <span class="fitok">✓ your car</span>':' · check with us for your car'):''}</p>`:p.fits?'<p class="fits">Fits all cars</p>':''}
     ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
     ${p.inStock?`<div class="row"><div class="stepper"><button type="button" data-q="-1" aria-label="Less">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="More">+</button></div><button type="button" class="btn" data-add-q="${esc(p.id)}">Add to cart</button></div>`:''}
     <div class="row">${wa?`<a class="btn btn-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${shop.business||''}, I would like ${qty>1?qty+' × ':''}${p.name} (${money(p.price)}${qty>1?' each':''}). Is it available?\n${location.origin+location.pathname}?s=${sid}#p=${p.id}`)}" target="_blank" rel="noopener">Order on WhatsApp</a>`:''}<button type="button" class="btn btn-line" data-share="${esc(p.id)}">Share</button></div>`;};
@@ -163,24 +186,31 @@ function openProduct(id,push=true){
   openDlg('pDlg');if(push)history.replaceState(null,'','#p='+encodeURIComponent(id));
 }
 /* Cart sheet */
+function zones(){return Array.isArray(shop.delivery)?shop.delivery.filter(z=>z&&z.name):[];}
+function zoneOf(c){return zones().find(z=>z.name===c.zone);}
 function orderText(c){
   const lines=Object.entries(cart).map(([id,n])=>{const p=products.find(x=>x.id===id);return p?`• ${n} × ${p.name}: ${money(p.price*n)}`:'';}).filter(Boolean);
-  const total=Object.entries(cart).reduce((s,[id,n])=>{const p=products.find(x=>x.id===id);return s+(p?p.price*n:0);},0);
-  return [`Hello ${shop.business||''}, I would like to order:`,...lines,`Total: ${money(total)}`,'',c.name?`Name: ${c.name}`:'',c.where?`Delivery / pick-up: ${c.where}`:'',c.note?`Note: ${c.note}`:''].filter((l,i,a)=>l!==''||(a[i-1]&&a[i-1]!=='')).join('\n').trim();
+  const items=Object.entries(cart).reduce((s,[id,n])=>{const p=products.find(x=>x.id===id);return s+(p?p.price*n:0);},0);
+  const z=zoneOf(c),fee=z?Number(z.fee)||0:0;
+  const where=z?`${z.name} (${fee?money(fee):'free'})`:c.where;
+  return [`Hello ${shop.business||''}, I would like to order:`,...lines,z&&fee?`Items: ${money(items)}`:'',z&&fee?`Delivery: ${money(fee)}`:'',`Total: ${money(items+fee)}`,'',c.name?`Name: ${c.name}`:'',where?`Delivery / pick-up: ${where}`:'',z&&c.where?`Address: ${c.where}`:'',c.note?`Note: ${c.note}`:''].filter((l,i,a)=>l!==''||(a[i-1]&&a[i-1]!=='')).join('\n').trim();
 }
 function payText(){const no=String(shop.mpesaNo||'').trim();if(!no)return '';if(shop.mpesaType==='pochi')return `M-Pesa <b>Pochi la Biashara ${esc(no)}</b> (Lipa na M-PESA → Pochi la Biashara)`;return shop.mpesaType==='paybill'?`M-Pesa Paybill <b>${esc(no)}</b>${shop.mpesaAcc?`, account <b>${esc(shop.mpesaAcc)}</b>`:', account: your name'}`:`M-Pesa Till (Buy Goods) <b>${esc(no)}</b>`;}
 function openCart(){
   const c=store('shop-cust')||{};const wa=waNumber(shop.whatsapp||shop.phone);
   const ids=Object.keys(cart).filter(id=>products.find(p=>p.id===id));
-  const total=ids.reduce((s,id)=>s+products.find(p=>p.id===id).price*cart[id],0);
+  const items=ids.reduce((s,id)=>s+products.find(p=>p.id===id).price*cart[id],0);const zl=zones();
+  if(!zl.find(z=>z.name===c.zone))c.zone='';const fee=c.zone?Number(zoneOf(c).fee)||0:0;const total=items+fee;
   $('#cSheet').innerHTML=`<div class="sheet-head"><h2 id="cTitle">Your cart</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     ${ids.length?ids.map(id=>{const p=products.find(x=>x.id===id);return `<div class="line">${img(p,150)?`<img src="${img(p,150)}" alt="" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)} each</div></div>
       <div class="stepper"><button type="button" data-cq="${esc(id)}" data-d="-1" aria-label="Less">−</button><span>${cart[id]}</span><button type="button" data-cq="${esc(id)}" data-d="1" aria-label="More">+</button></div></div>`;}).join('')+
-      `<div class="total"><span>Total</span><span>${money(total)}</span></div>
+      `${zl.length?`<div class="f"><label for="cZone">Delivery or pick-up</label><select id="cZone"><option value="">Choose your area</option>${zl.map(z=>`<option value="${esc(z.name)}"${z.name===c.zone?' selected':''}>${esc(z.name)}: ${Number(z.fee)?money(z.fee):'free'}</option>`).join('')}</select></div>`:''}
+      ${fee?`<div class="sub" style="display:flex;justify-content:space-between;margin-top:10px"><span>Items</span><span>${money(items)}</span></div><div class="sub" style="display:flex;justify-content:space-between"><span>Delivery</span><span>${money(fee)}</span></div>`:''}
+      <div class="total"><span>Total</span><span>${money(total)}</span></div>
       <div class="f"><label for="cName">Your name</label><input id="cName" value="${esc(c.name||'')}" autocomplete="name"></div>
-      <div class="f"><label for="cWhere">Delivery location or pick-up</label><input id="cWhere" value="${esc(c.where||'')}" placeholder="e.g. Deliver to Kilimani, or I will pick up"></div>
+      <div class="f"><label for="cWhere">${zl.length?'Exact place or landmark (optional)':'Delivery location or pick-up'}</label><input id="cWhere" value="${esc(c.where||'')}" placeholder="${zl.length?'e.g. Yaya Centre gate':'e.g. Deliver to Kilimani, or I will pick up'}"></div>
       <div class="f"><label for="cNote">Car model or note (optional)</label><input id="cNote" value="${esc(c.note||'')}" placeholder="e.g. For a 2016 Toyota Fielder"></div>
-      ${payText()?`<p class="pay"><b>Paying:</b> we confirm your order and delivery cost on WhatsApp first, then you pay by ${payText()} and send us the M-Pesa message.</p>`:''}
+      ${payText()?`<p class="pay"><b>Paying:</b> we confirm your order${zl.length?'':' and delivery cost'} on WhatsApp first, then you pay by ${payText()} and send us the M-Pesa message.</p>`:''}
       <div class="row">${wa?'<button type="button" class="btn btn-wa" data-send-order style="flex:1">Send order on WhatsApp</button>':'<p class="hint">Ordering is not set up yet.</p>'}</div>`
     :'<p>Your cart is empty.</p><button type="button" class="btn" data-close>Browse products</button>'}`;
   openDlg('cDlg');$('#float').classList.remove('show');
@@ -201,15 +231,20 @@ document.addEventListener('click',async e=>{
   if(d.cq){cart[d.cq]=Math.max(0,(cart[d.cq]||0)+Number(d.d));saveCart();openCart();renderList();return;}
   if(d.share){const p=products.find(x=>x.id===d.share);const url=`${location.origin+location.pathname}?s=${sid}#p=${p.id}`;const text=`${p.name}: ${money(p.price)} at ${shop.business}`;
     if(navigator.share){try{await navigator.share({title:p.name,text,url});}catch(_){}}else{try{await navigator.clipboard.writeText(text+'\n'+url);toast('Link copied');}catch(_){toast(url);}}return;}
-  if(d.sendOrder!==undefined){const c={name:$('#cName').value.trim(),where:$('#cWhere').value.trim(),note:$('#cNote').value.trim()};store('shop-cust',c);
+  if(d.clearCar!==undefined){myCar='';$('#myCar').value='';store('shop-car','');b.hidden=true;renderList();return;}
+  if(d.sendOrder!==undefined){const c={name:$('#cName').value.trim(),where:$('#cWhere').value.trim(),note:$('#cNote').value.trim(),zone:$('#cZone')?$('#cZone').value:''};store('shop-cust',c);
     if(!c.name){toast('Please add your name.');$('#cName').focus();return;}
+    if(zones().length&&!c.zone){toast('Please choose delivery or pick-up.');$('#cZone').focus();return;}
     window.open(`https://wa.me/${waNumber(shop.whatsapp||shop.phone)}?text=${encodeURIComponent(orderText(c))}`,'_blank','noopener');return;}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('.dlg.open');if(o)closeDlg(o.id);}});
 $('#q').addEventListener('input',e=>{query=e.target.value;renderList();});
+document.addEventListener('change',e=>{if(e.target.id==='cZone'){const c=store('shop-cust')||{};c.zone=e.target.value;c.name=$('#cName').value.trim();c.where=$('#cWhere').value.trim();c.note=$('#cNote').value.trim();store('shop-cust',c);openCart();}});
+{let tm;myCar=store('shop-car')||'';$('#myCar').value=myCar;$('[data-clear-car]').hidden=!myCar;
+ $('#myCar').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{myCar=e.target.value;store('shop-car',myCar.trim());$('[data-clear-car]').hidden=!myCar.trim();renderList();},250);});}
 window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#p=(.+)$/);if(m)openProduct(decodeURIComponent(m[1]),false);});
 
-function apply(data){shop={...shop,...(data.shop||{})};products=(data.products||[]).map(p=>({...p,price:Number(p.price)||0,was:Number(p.was)||0}));renderHead();cats();renderList();saveCart();
+function apply(data){shop={...shop,...(data.shop||{})};products=(data.products||[]).map(p=>({...p,price:Number(p.price)||0,was:Number(p.was)>Number(p.price)?Number(p.was):0,fits:String(p.fits||''),featured:!!p.featured}));renderHead();cats();renderList();saveCart();
   const m=location.hash.match(/^#p=(.+)$/);if(m&&!$('#pDlg').classList.contains('open'))openProduct(decodeURIComponent(m[1]),false);}
 (async()=>{
   if(!API){$('#list').innerHTML='<div class="msg"><h2>This shop link is incomplete</h2><p>Please ask the shop for their full link.</p></div>';return;}
