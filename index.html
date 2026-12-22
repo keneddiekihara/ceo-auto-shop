@@ -48,7 +48,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 16px 100px}
 .tag{position:absolute;top:8px;left:8px;background:var(--fail);color:#fff;font-weight:700;font-size:.75rem;padding:2px 8px;border-radius:999px}
 .tag.out{background:var(--ink-2)}
 .pinfo{padding:10px 12px 4px}
-.pname{font-weight:600;line-height:1.3;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pname{font-weight:600;line-height:1.3;margin:0 0 4px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .price{font:700 1.2rem/1.1 'Barlow Condensed',sans-serif}
 .was{color:var(--muted);text-decoration:line-through;font-size:.9rem;margin-left:6px;font-weight:500}
 .add{margin:8px 12px 12px;min-height:42px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
@@ -150,9 +150,9 @@ function cats(){const c=['All',...new Set(products.map(p=>p.cat||'Other'))];if(!
   $('#cats').innerHTML=c.length>2?c.map(x=>`<button type="button" class="chip" data-cat="${esc(x)}" aria-pressed="${x===cat}">${esc(x)}</button>`).join(''):'';}
 function card(p){const pic=img(p,500);
   return `<article class="prod"><button type="button" class="open" data-open="${esc(p.id)}" aria-label="${esc(p.name)}, ${money(p.price)}">
-    <div class="ph">${pic?`<img src="${pic}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="none">No photo</span>'}${!p.inStock?'<span class="tag out">Out of stock</span>':p.was?`<span class="tag">Save ${money(p.was-p.price)}</span>`:''}${p.featured&&p.inStock?'<span class="tag hot">Top pick</span>':''}</div>
+    <div class="ph">${pic?`<img src="${pic}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'<span class="none">No photo</span>'}${!p.inStock?'<span class="tag out">Available on order</span>':p.was?`<span class="tag">Save ${money(p.was-p.price)}</span>`:''}${p.featured&&p.inStock?'<span class="tag hot">Top pick</span>':''}</div>
     <div class="pinfo"><p class="pname">${esc(p.name)}</p><span class="price">${money(p.price)}</span>${p.was?`<span class="was">${money(p.was)}</span>`:''}${myCar.trim()&&!universal(p)?'<div class="fitok" style="font-size:.82rem">Fits your car</div>':''}</div></button>
-    <button type="button" class="add" data-add="${esc(p.id)}"${p.inStock?'':' disabled'}>${p.inStock?(cart[p.id]?`In cart (${cart[p.id]})`:'Add to cart'):'Out of stock'}</button></article>`;}
+    <button type="button" class="add" data-add="${esc(p.id)}">${cart[p.id]?`In cart (${cart[p.id]})`:'Add to cart'}</button></article>`;}
 function renderList(){
   const q=query.trim().toLowerCase();
   const l=products.filter(p=>(cat==='All'||p.cat===cat)&&fitsCar(p)&&(!q||[p.name,p.desc,p.cat,p.fits].join(' ').toLowerCase().includes(q)))
@@ -164,9 +164,9 @@ function renderList(){
     (myCar.trim()&&hidden>0&&l.length?`<p class="hint" style="text-align:center;margin-top:12px">Showing parts for a ${esc(myCar)} and items that fit all cars. ${hidden} item${hidden===1?'':'s'} for other cars hidden.</p>`:'');
 }
 function cartCount(){return Object.values(cart).reduce((s,n)=>s+n,0);}
-function saveCart(){Object.keys(cart).forEach(k=>{if(!cart[k]||!products.find(p=>p.id===k&&p.inStock))delete cart[k];});store('shop-cart-'+sid,cart);
+function saveCart(){Object.keys(cart).forEach(k=>{if(!cart[k]||!products.find(p=>p.id===k))delete cart[k];});store('shop-cart-'+sid,cart);
   const n=cartCount();$('#cartN').textContent=n;$('#cartN2').textContent=n;$('#float').classList.toggle('show',n>0&&!$('#cDlg').classList.contains('open'));}
-function addToCart(id,q=1){const p=products.find(x=>x.id===id);if(!p||!p.inStock)return;cart[id]=(cart[id]||0)+q;saveCart();renderList();toast(`${p.name} added to cart`);}
+function addToCart(id,q=1){const p=products.find(x=>x.id===id);if(!p)return;cart[id]=(cart[id]||0)+q;saveCart();renderList();toast(`${p.name} added to cart`);}
 
 /* Product sheet */
 function openProduct(id,push=true){
@@ -175,10 +175,10 @@ function openProduct(id,push=true){
   const draw=()=>{$('#pSheet').innerHTML=`<div class="sheet-head"><h2 id="pTitle">${esc(p.name)}</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
     ${img(p,900)?`<img class="big" src="${img(p,900)}" alt="${esc(p.name)}" referrerpolicy="no-referrer">`:''}
     <p style="margin:10px 0 4px"><span class="price" style="font-size:1.6rem">${money(p.price)}</span>${p.was?`<span class="was">${money(p.was)}</span>`:''}</p>
-    <p class="hint" style="margin:0">${p.inStock?'In stock':'Out of stock: ask us when it is back'}${p.cat?' · '+esc(p.cat):''}</p>
+    <p class="hint" style="margin:0">${p.inStock?'In stock':'Available on order: we confirm it before you pay'}${p.cat?' · '+esc(p.cat):''}</p>
     ${p.fits&&!universal(p)?`<p class="fits"><b>Fits:</b> ${esc(p.fits)}${myCar.trim()?(fitsCar(p)?' <span class="fitok">✓ your car</span>':' · check with us for your car'):''}</p>`:p.fits?'<p class="fits">Fits all cars</p>':''}
     ${p.desc?`<p class="desc">${esc(p.desc)}</p>`:''}
-    ${p.inStock?`<div class="row"><div class="stepper"><button type="button" data-q="-1" aria-label="Less">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="More">+</button></div><button type="button" class="btn" data-add-q="${esc(p.id)}">Add to cart</button></div>`:''}
+    <div class="row"><div class="stepper"><button type="button" data-q="-1" aria-label="Less">−</button><span>${qty}</span><button type="button" data-q="1" aria-label="More">+</button></div><button type="button" class="btn" data-add-q="${esc(p.id)}">Add to cart</button></div>
     <div class="row">${wa?`<a class="btn btn-wa" href="https://wa.me/${wa}?text=${encodeURIComponent(`Hello ${shop.business||''}, I would like ${qty>1?qty+' × ':''}${p.name} (${money(p.price)}${qty>1?' each':''}). Is it available?\n${location.origin+location.pathname}?s=${sid}#p=${p.id}`)}" target="_blank" rel="noopener">Order on WhatsApp</a>`:''}<button type="button" class="btn btn-line" data-share="${esc(p.id)}">Share</button></div>`;};
   draw();
   $('#pSheet').onclick=e=>{const b=e.target.closest('[data-q]');if(b){qty=Math.max(1,Math.min(99,qty+Number(b.dataset.q)));draw();}
@@ -189,7 +189,7 @@ function openProduct(id,push=true){
 function zones(){return Array.isArray(shop.delivery)?shop.delivery.filter(z=>z&&z.name):[];}
 function zoneOf(c){return zones().find(z=>z.name===c.zone);}
 function orderText(c){
-  const lines=Object.entries(cart).map(([id,n])=>{const p=products.find(x=>x.id===id);return p?`• ${n} × ${p.name}: ${money(p.price*n)}`:'';}).filter(Boolean);
+  const lines=Object.entries(cart).map(([id,n])=>{const p=products.find(x=>x.id===id);return p?`• ${n} × ${p.name}${p.inStock?'':' (on order)'}: ${money(p.price*n)}`:'';}).filter(Boolean);
   const items=Object.entries(cart).reduce((s,[id,n])=>{const p=products.find(x=>x.id===id);return s+(p?p.price*n:0);},0);
   const z=zoneOf(c),fee=z?Number(z.fee)||0:0;
   const where=z?`${z.name} (${fee?money(fee):'free'})`:c.where;
@@ -202,7 +202,7 @@ function openCart(){
   const items=ids.reduce((s,id)=>s+products.find(p=>p.id===id).price*cart[id],0);const zl=zones();
   if(!zl.find(z=>z.name===c.zone))c.zone='';const fee=c.zone?Number(zoneOf(c).fee)||0:0;const total=items+fee;
   $('#cSheet').innerHTML=`<div class="sheet-head"><h2 id="cTitle">Your cart</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
-    ${ids.length?ids.map(id=>{const p=products.find(x=>x.id===id);return `<div class="line">${img(p,150)?`<img src="${img(p,150)}" alt="" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)} each</div></div>
+    ${ids.length?ids.map(id=>{const p=products.find(x=>x.id===id);return `<div class="line">${img(p,150)?`<img src="${img(p,150)}" alt="" referrerpolicy="no-referrer">`:'<span class="noimg"></span>'}<div><div class="nm">${esc(p.name)}</div><div class="sub">${money(p.price)} each${p.inStock?'':' · on order'}</div></div>
       <div class="stepper"><button type="button" data-cq="${esc(id)}" data-d="-1" aria-label="Less">−</button><span>${cart[id]}</span><button type="button" data-cq="${esc(id)}" data-d="1" aria-label="More">+</button></div></div>`;}).join('')+
       `${zl.length?`<div class="f"><label for="cZone">Delivery or pick-up</label><select id="cZone"><option value="">Choose your area</option>${zl.map(z=>`<option value="${esc(z.name)}"${z.name===c.zone?' selected':''}>${esc(z.name)}: ${Number(z.fee)?money(z.fee):'free'}</option>`).join('')}</select></div>`:''}
       ${fee?`<div class="sub" style="display:flex;justify-content:space-between;margin-top:10px"><span>Items</span><span>${money(items)}</span></div><div class="sub" style="display:flex;justify-content:space-between"><span>Delivery</span><span>${money(fee)}</span></div>`:''}
